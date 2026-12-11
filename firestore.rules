@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Auth Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    // Organizer check: verified samuellondres10@gmail.com or /admins/{uid} entry
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email_verified == true && request.auth.token.email == 'samuellondres10@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Collection: /teams/{teamId} ---
+    // Public drop-box creation via addDoc/setDoc without requiring login;
+    // all reads, listing, updates, and deletions remain strictly admin-only.
+    match /teams/{teamId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if true;
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+
+      // --- Legacy Subcollection: /teams/{teamId}/private/{docId} (Strictly Admin-Only) ---
+      match /private/{docId} {
+        allow get, list, update, delete: if isAdmin();
+        allow create: if false;
+      }
+    }
+
+    // --- Collection Group: legacy private rosters (Strictly Admin-Only) ---
+    match /{path=**}/private/{docId} {
+      allow list: if isAdmin();
+    }
+
+    // --- Collection: /admins/{uid} (Read-only organizer directory) ---
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+  }
+}

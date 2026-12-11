@@ -1,0 +1,202 @@
+{
+  "entities": {
+    "TeamRegistration": {
+      "title": "TeamRegistration",
+      "description": "National team registration record for Major Nations France 2027 (public drop-box create via setDoc without login; read/list/update/delete strictly restricted to race organizer admin).",
+      "type": "object",
+      "properties": {
+        "countryCode": {
+          "type": "string",
+          "description": "Two-letter uppercase ISO country code used as document ID.",
+          "minLength": 2,
+          "maxLength": 3,
+          "pattern": "^[A-Z]{2,3}$"
+        },
+        "countryName": {
+          "type": "string",
+          "description": "Official country name in Portuguese.",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "region": {
+          "type": "string",
+          "description": "Geographic region of the national team.",
+          "enum": [
+            "América do Sul",
+            "América do Norte",
+            "Europa",
+            "Ásia",
+            "Oceania",
+            "África"
+          ]
+        },
+        "teamTag": {
+          "type": "string",
+          "description": "2-to-6 character official nation tag in FR Legends.",
+          "minLength": 2,
+          "maxLength": 6,
+          "pattern": "^[A-Z0-9]{2,6}$"
+        },
+        "captainEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Official contact email of the national team captain.",
+          "maxLength": 120
+        },
+        "captainGamertag": {
+          "type": "string",
+          "description": "Gamertag of the national team captain.",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "driverGamertags": {
+          "type": "array",
+          "description": "List of exactly 6 driver gamertags representing the country."
+        },
+        "drivers": {
+          "type": "array",
+          "description": "Array of exactly 6 driver records with gamertag, realName, whatsapp, instagram, and role."
+        },
+        "driverCount": {
+          "type": "number",
+          "description": "Number of registered drivers (exact 6 required)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional race notes or livery coordination comments.",
+          "maxLength": 400
+        },
+        "status": {
+          "type": "string",
+          "description": "Official race direction verification status.",
+          "enum": ["pendente", "confirmado", "em_analise", "confirmada", "cancelada"]
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Always false — submitted teams are strictly readable only by the race organizer admin."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Origin identifier ('public' for unauthenticated visitor submissions, or admin UID).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initial registration."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "countryCode",
+        "countryName",
+        "region",
+        "teamTag",
+        "captainEmail",
+        "captainGamertag",
+        "driverGamertags",
+        "drivers",
+        "driverCount",
+        "notes",
+        "status",
+        "isPublic",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PrivateRoster": {
+      "title": "PrivateRoster",
+      "description": "Legacy private PII dossier subcollection kept strictly admin-only for backwards compatibility with earlier registrations.",
+      "type": "object",
+      "properties": {
+        "countryCode": {
+          "type": "string",
+          "description": "Parent country code matching the team document ID.",
+          "minLength": 2,
+          "maxLength": 3,
+          "pattern": "^[A-Z]{2,3}$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the legacy submitter.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "captainEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Legacy Google email of the submitter.",
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional race notes or livery coordination comments.",
+          "maxLength": 400
+        },
+        "drivers": {
+          "type": "array",
+          "description": "Array of exactly 6 driver records with gamertag, realName, whatsapp, instagram, and role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of update."
+        }
+      },
+      "required": [
+        "countryCode",
+        "ownerId",
+        "captainEmail",
+        "notes",
+        "drivers",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized Major Nations France 2027 race direction administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["organizer"]
+        }
+      },
+      "required": ["uid", "role"]
+    }
+  },
+  "firestore": {
+    "/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/TeamRegistration" },
+      "description": "Public drop-box create via addDoc for national team registrations (6 drivers + notes inline); read, list, update, and delete strictly restricted to race organizer admin."
+    },
+    "/teams/{teamId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateRoster" },
+      "description": "Legacy private PII roster subcollection restricted exclusively to race organizer admin."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Read-only admin registry managed by race organizers."
+    }
+  }
+}

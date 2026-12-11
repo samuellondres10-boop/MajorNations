@@ -1,0 +1,6 @@
+{
+  "name": "Major Nations 2027 — FR Legends Endurance",
+  "description": "Site oficial de inscrições para a Major Nations 2027, o Endurance de 3 horas no FR Legends em Daytona disputado entre seleções nacionais.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
