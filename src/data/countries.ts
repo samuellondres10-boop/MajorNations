@@ -52,6 +52,7 @@ export const COUNTRIES: readonly CountryOption[] = [
   { code: 'MY', tag: 'MYS', name: 'Malásia', region: 'Ásia' },
   { code: 'TH', tag: 'THA', name: 'Tailândia', region: 'Ásia' },
   { code: 'PH', tag: 'PHL', name: 'Filipinas', region: 'Ásia' },
+  { code: 'MM', tag: 'MMR', name: 'Myanmar', region: 'Ásia' },
   { code: 'AE', tag: 'ARE', name: 'Emirados Árabes', region: 'Ásia' },
   { code: 'AU', tag: 'AUS', name: 'Austrália', region: 'Oceania' },
   { code: 'NZ', tag: 'NZL', name: 'Nova Zelândia', region: 'Oceania' },

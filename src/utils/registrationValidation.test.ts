@@ -39,6 +39,9 @@ test('excludes already-qualified Brazil and Mexico from registerable countries a
   assert.equal(codes.includes('BR'), false);
   assert.equal(codes.includes('MX'), false);
   assert.equal(codes.includes('FR'), true);
+  assert.equal(codes.includes('MM'), true);
+  assert.equal(getCountryByCode('MM')?.name, 'Myanmar');
+  assert.equal(getCountryByCode('MM')?.tag, 'MMR');
   assert.ok(getCountryByCode('BR'));
   assert.ok(getCountryByCode('MX'));
 
